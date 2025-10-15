@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Notificar evento</title>
+</head>
+<body style="background:#0f172a;color:white;font-family:sans-serif;padding:2em">
+  <h1>📧 Notificar evento</h1>
+  <p>Análisis ID: {{ analysis.id }}</p>
+  <p>Asunto: {{ analysis.subject }}</p>
+  <p>Desde: {{ analysis.sender }}</p>
+
+  <form method="post" style="margin-top:2em">
+    {% csrf_token %}
+    <label for="email">Correo destino:</label><br>
+    <input type="email" name="email" required style="width:300px;padding:0.5em"><br><br>
+    <button type="submit" style="padding:0.5em 1em">Enviar correo</button>
+  </form>
+
+  {% if messages %}
+    <ul>
+      {% for message in messages %}
+        {% if message.tags == 'error' %}
+          <li style="margin-top:1em;color:red">{{ message }}</li>
+        {% else %}
+          <li style="margin-top:1em;color:lightgreen">{{ message }}</li>
+        {% endif %}
+      {% endfor %}
+    </ul>
+  {% endif %}
+</body>
+</html>

@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  {% load static %}
+  <title>Analizador de Correos EML</title>
+  <style>
+    :root{
+      --bg:#0f172a;         /* fondo página */
+      --card:#1e293b;       /* tarjetas */
+      --text:#f8fafc;       /* texto */
+      --muted:#94a3b8;
+      --brand:#38bdf8;      /* celeste */
+      --brand-dark:#0ea5e9; /* hover */
+      --success:#10b981;    /* verde */
+      --error:#ef4444;      /* rojo */
+    }
+    *{box-sizing:border-box}
+
+    body{
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      margin:0;
+      /* dejamos espacio para el navbar fijo */
+      padding-top: 64px;
+      min-height: 100vh;
+      display:flex;
+      align-items: flex-start;
+      justify-content: center;
+    }
+
+    /* ===== Navbar estilo AdminLTE dark ===== */
+    .navbar{
+      position: fixed; top:0; left:0; right:0; height:64px;
+      background: #0b1224;
+      border-bottom: 1px solid #0b1b33;
+      display:flex; align-items:center; justify-content:space-between;
+      padding: 0 16px; z-index:1000;
+      box-shadow: 0 6px 20px rgba(0,0,0,.35);
+    }
+    .brand{
+      display:flex; align-items:center; gap:10px; font-weight:700; letter-spacing:.3px;
+      color: var(--text); text-decoration:none;
+    }
+    .brand .logo{
+      width:34px; height:34px; border-radius:10px; background: linear-gradient(135deg, #1e90ff, #06b6d4);
+      display:grid; place-items:center; font-size:18px; color:#0b1224; font-weight:900;
+      box-shadow: 0 4px 14px rgba(56,189,248,.35);
+    }
+    .menu{
+      display:flex; gap:6px; align-items:center;
+    }
+    .menu a{
+      color: var(--text); text-decoration:none; padding:10px 12px; border-radius:8px;
+      font-size:14px; opacity:.9;
+    }
+    .menu a:hover, .menu a.active{
+      background:#12223f; color:#e6f6ff; box-shadow: inset 0 0 0 1px #183255;
+    }
+    .userbox{
+      display:flex; align-items:center; gap:10px; font-size:14px; color:var(--muted);
+    }
+    .userbox a{ color:#c3eafe; text-decoration:none }
+    .userbox a:hover{ color:#fff; }
+
+    /* ===== Tarjeta ===== */
+    .card{
+      background-color: var(--card);
+      padding: 3em 2em;
+      border-radius: 12px;
+      box-shadow: 0 0 20px rgba(0, 255, 255, 0.1);
+      text-align: center;
+      max-width: 520px;
+      width: 92%;
+      margin-top: 6vh;
+    }
+    .card h1{
+      font-size: 1.8em; 
+      margin-bottom: 1em; 
+      color: var(--brand);
+    }
+    .upload-icon{ 
+      font-size: 3em; 
+      color: var(--brand); 
+      margin-bottom: .5em; 
+    }
+    input[type="file"]{ display:none; }
+
+    .btn-upload{
+      background-color: var(--brand); 
+      color: var(--bg);
+      padding: .8em 1.5em; 
+      border: none; 
+      border-radius: 8px;
+      font-size: 1em; 
+      cursor: pointer; 
+      transition: background .25s ease;
+    }
+    /* Modificación clave aquí: Estilo para botón deshabilitado */
+    .btn-upload:disabled {
+        background-color: var(--muted); /* Color gris cuando está deshabilitado */
+        cursor: not-allowed;
+        opacity: 0.7;
+        color: var(--text); /* Aseguramos que el texto sea legible */
+    }
+
+    /* Nuevo estilo para el botón habilitado */
+    .btn-upload.enabled {
+        background-color: var(--success); /* Color verde cuando está habilitado */
+        color: var(--bg); /* Aseguramos que el texto sea oscuro */
+    }
+    .btn-upload:hover{ 
+      background-color: var(--brand-dark); 
+    }
+    .submit-btn{ 
+      margin-top: 1.5em; 
+    }
+
+    /* ===== Modal carga ===== */
+    .modal{
+      display:none; position:fixed; inset:0; z-index:9999;
+      background: rgba(0,0,0,.92);
+      display:none; justify-content:center; align-items:center; flex-direction:column;
+    }
+    .modal-content{ text-align:center; animation: fadeIn .6s ease-in-out; }
+    .modal-content img{ width: 250px; max-width: 90vw; margin-bottom: 20px; }
+    .loader-text{ font-family: 'Courier New', monospace; color:#00ccff; font-size: 20px; text-shadow: 0 0 5px #00ccff; }
+    @keyframes fadeIn{ from{opacity:0; transform:scale(.96)} to{opacity:1; transform:scale(1)} }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <a class="brand" href="{% url 'upload_eml' %}">
+      <span class="logo">🛡️</span>
+      <span>Phishing Analyzer</span>
+    </a>
+
+    <div class="menu">
+      <a href="{% url 'upload_eml' %}" class="active">Home</a>
+      <a href="/analisis/">Análisis anteriores</a>
+      {% comment %} <a href="/exclusiones/">Exclusiones</a> {% endcomment %}
+      {% comment %} <a href="/informes/">Informes generados</a> {% endcomment %}
+      {% comment %} <a href="/notificar/">Notificados</a>
+      <a href="/config/">Configuración</a> {% endcomment %}
+    </div>
+
+    <div class="userbox">
+      {% if user.is_authenticated %}
+        <span>Usuario: <strong>{{ user.username }}</strong></span> ·
+        <a href="{% url 'logout' %}">Salir</a>
+      {% else %}
+        <a href="{% url 'login' %}">Entrar</a>
+      {% endif %}
+    </div>
+  </nav>
+
+  <!-- CONTENIDO -->
+  <div class="card">
+    <div class="upload-icon">📩</div>
+    <h1>Analizador Inteligente de Correos</h1>
+
+    <form method="POST" enctype="multipart/form-data" id="upload-form">
+      {% csrf_token %}
+      <label for="eml" class="btn-upload">Seleccionar archivo EML</label>
+      <input type="file" id="eml" name="eml_file" accept=".eml" required>
+      <br><br>
+      <p id="filename" style="margin-top:10px; font-weight:bold; color:#00ffcc;"></p>
+      <div class="submit-btn">
+        <button type="submit" class="btn-upload" id="analyze-btn" disabled>Analizar</button>
+      </div>
+      {% if error %}
+        <div style="margin:10px 0; color:#ff6b6b; font-weight:600;">
+          {{ error }}
+        </div>
+      {% endif %}
+
+
+    </form>
+  </div>
+
+
+  <!-- Modal de carga -->
+  <div class="modal" id="loadingModal">
+    <div class="modal-content">
+      <img src="{% static 'analyzer/ia_loading.gif' %}" alt="Cargando..." style="width: 50%; height: auto;">
+      <div class="loader-text" id="status-text">Iniciando análisis...</div>
+    </div>
+  </div>
+
+  <!-- Fragmento JavaScript modificado -->
+<script>
+  const fileInput = document.getElementById("eml");
+  const fileNameDisplay = document.getElementById("filename");
+  const analyzeBtn = document.getElementById("analyze-btn");
+  const form = document.getElementById("upload-form");
+  const modal = document.getElementById("loadingModal");
+  const statusText = document.getElementById("status-text");
+
+  fileInput.addEventListener("change", () => {
+      if (fileInput.files.length > 0) {
+          fileNameDisplay.textContent = `Archivo seleccionado: ${fileInput.files[0].name}`;
+          analyzeBtn.disabled = false;
+          analyzeBtn.style.backgroundColor = "var(--success)";
+      } else {
+          fileNameDisplay.textContent = "";
+          analyzeBtn.disabled = true;
+          analyzeBtn.style.backgroundColor = "";
+      }
+  });
+
+  function checkStatus() {
+      fetch('{% url "status" %}?t=' + Date.now(), { 
+        cache: 'no-store', 
+        credentials: 'same-origin' 
+      })
+          .then(response => {
+              if (!response.ok) {
+                  throw new Error(`HTTP error! status: ${response.status}`);
+              }
+              return response.json();
+          })
+          .then(data => {
+              console.log("Status data:", data);
+
+              if (statusText) {
+                  statusText.textContent = data.status || 'Procesando...';
+              }
+
+              if (data.url) {
+                  window.location.href = data.url;
+                  return;
+              }
+
+              if (data.id) {
+                  const template = "{% url 'result_by_id' 0 %}";
+                  const url = template.replace("/0/", "/" + data.id + "/");
+                  window.location.href = url;
+                  return;
+              }
+
+              // Seguimos esperando
+              setTimeout(checkStatus, 1500);
+          })
+          .catch(error => {
+              console.error("Error fetching status:", error);
+              if (statusText) {
+                  statusText.textContent = "⏳ Esperando respuesta del servidor...";
+              }
+              setTimeout(checkStatus, 2000);
+          });
+  }
+
+  form.addEventListener("submit", (event) => {
+      if (fileInput.files.length === 0) {
+          event.preventDefault();
+          alert("Por favor, selecciona un archivo EML antes de analizar.");
+          return;
+      }
+      modal.style.display = "flex";
+      statusText.textContent = "Desplegando resultados iniciales, IA en 2do plano...";
+      setTimeout(checkStatus, 500);
+  });
+</script>
+
+</body>
+</html>

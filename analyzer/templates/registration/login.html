@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Iniciar sesión</title>
+  <style>
+    body { 
+        background:#0f172a; color:#e2e8f0; 
+        font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu; 
+        display:flex; 
+        align-items:center; 
+        justify-content:center; 
+        height:100vh; 
+        margin:0; 
+    }
+    .card { 
+        background:#1e293b; 
+        padding:2rem; 
+        border-radius:12px; 
+        width:360px; 
+        box-shadow:0 0 20px rgba(0,0,0,.3) 
+    }
+    h1 { 
+        margin:0 0 1rem; 
+        color:#38bdf8; 
+        font-size:1.4rem 
+    }
+    label { 
+        display:block; 
+        margin:.75rem 0 .25rem; 
+        color:#cbd5e1 }
+    input { 
+        width:93%; 
+        padding:.6rem .75rem; 
+        border-radius:8px; 
+        border:1px solid #334155; 
+        background:#0f172a; 
+        color:#e2e8f0 
+    }
+    button { 
+        margin-top:1rem; 
+        width:100%; 
+        padding:.7rem; background:#38bdf8; 
+        color:#0f172a; border:0; 
+        border-radius:8px; 
+        font-weight:600; 
+        cursor:pointer 
+    }
+    .help { 
+        margin-top:.5rem; 
+        font-size:.9rem; 
+        color:#94a3b8 
+    }
+    .footer { 
+        margin-top:.5rem; 
+        font-size:.8rem; 
+        color:#94a3cc; 
+        text-align:center;
+        font-weight: bold;
+    }
+    a { 
+        color:#38bdf8; 
+        text-decoration:none 
+    }
+    a:hover { 
+        color:#0ea5e9;
+        text-decoration:underline 
+    }
+    .errorlist { 
+        color:#fca5a5; 
+        margin:.5rem 0 0; 
+        padding:0; 
+        list-style:none; 
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Iniciar sesión</h1>
+    {% if form.errors %}
+      <ul class="errorlist">
+        <li>Usuario o contraseña inválidos.</li>
+      </ul>
+    {% endif %}
+    <form method="post" action="{% url 'login' %}">
+      {% csrf_token %}
+      <label for="id_username">Usuario</label>
+      <input id="id_username" name="username" type="text" autofocus required>
+
+      <label for="id_password">Contraseña</label>
+      <input id="id_password" name="password" type="password" required>
+
+      <button type="submit">Entrar</button>
+      <input type="hidden" name="next" value="{{ next }}">
+    </form>
+    <p class="help">
+        ¿Olvidaste tu contraseña?<br>
+        Pídele a un admin que la reinicie en /admin.
+    </p>
+    <p class="footer">
+        System created by <a href="https://github.com/InvazhorDark">Invazhor</a> © 2025
+    </p>
+  </div>
+</body>
+</html>

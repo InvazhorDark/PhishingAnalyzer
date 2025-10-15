@@ -1,0 +1,10 @@
+# Respositorios que no quiero subir a GitHub
+.venv/
+analyzer/__pycache__/
+analyzer/migrations/__pycache__/
+analyzer/utils/__pycache__/
+letsencrypt/
+media/
+phishing_django/__pycache__/
+postgres_data/
+.env

@@ -1,0 +1,709 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  {% load static %}
+  <meta charset="UTF-8" />
+  <title>Resultado del Análisis</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --brand: #38bdf8;
+    --brand-dark: #0ea5e9;
+  }
+
+  * {
+    box-sizing: border-box
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    margin: 0;
+    padding-top: 64px;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .navbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 64px;
+    background: #0b1224;
+    border-bottom: 1px solid #0b1b33;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    z-index: 1000;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, .35);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .brand .logo {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #1e90ff, #06b6d4);
+    display: grid;
+    place-items: center;
+    font-size: 18px;
+    color: #0b1224;
+    font-weight: 900;
+    box-shadow: 0 4px 14px rgba(56, 189, 248, .35);
+  }
+
+  .menu {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .menu a {
+    color: var(--text);
+    text-decoration: none;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 14px;
+    opacity: .9;
+  }
+
+  .menu a:hover,
+  .menu a.active {
+    background: #12223f;
+    color: #e6f6ff;
+    box-shadow: inset 0 0 0 1px #183255;
+  }
+
+  .userbox {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  .userbox a {
+    color: #c3eafe;
+    text-decoration: none
+  }
+
+  .userbox a:hover {
+    color: #fff;
+  }
+
+  .domain-cats-summary {
+    cursor: pointer;
+    color: #58a6ff;
+  }
+
+  .container {
+    max-width: 1100px;
+    margin: 32px auto;
+    padding: 0 16px;
+  }
+
+  h2 {
+    color: #58a6ff;
+    border-bottom: 1px solid #30363d;
+    padding-bottom: 0.3em;
+  }
+
+  h3 {
+    color: #58a6ff;
+    border-bottom: 1px solid #30363d;
+    padding-bottom: 0.2em;
+    margin-top: 0;
+    margin-bottom: 0;
+  }
+
+  h4 {
+    color: #8b949e;
+    font-size: 0.9em;
+  }
+
+  ul {
+    margin: 0 0 0 1.25em;
+    padding: 0;
+  }
+
+  .motivos-box {
+    background-color: #161b22;
+    padding: 1em;
+    border-radius: 6px;
+    color: #e6edf3;
+    font-size: 1.05em;
+    margin-top: 0.5rem;
+  }
+
+  .motivos-title {
+    color: #58a6ff;
+    margin-bottom: 0.5em;
+    border-bottom: 1px solid #30363d;
+    padding-bottom: 0.3em;
+  }
+
+  .motivos-list {
+    list-style-type: disc;
+    padding-left: 1.2em;
+    margin: 0;
+  }
+
+  .motivos-list li {
+    margin-bottom: 0.3em;
+    line-height: 1.4;
+  }
+
+  button {
+    background: #238636;
+    border: 0;
+    padding: 8px 12px;
+    color: #fff;
+    border-radius: 8px;
+    font-size: 14px;
+  }
+
+  .btn-danger {
+    background: #d73a49
+  }
+
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    margin-top: 1em;
+    background: #161b22;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  th,
+  td {
+    border: 1px solid #30363d;
+    padding: 8px;
+    text-align: left;
+    vertical-align: top;
+    font-size: clamp(0.85rem, 2vw + 0.1rem, 1.1rem);
+    word-break: break-word;
+    overflow-wrap: break-word;
+  }
+
+  th {
+    background: #21262d
+  }
+
+  .malicious {
+    color: #ff7b72;
+    font-weight: bold
+  }
+
+  .error {
+    color: #ff6b6b
+  }
+
+  .excluded {
+    color: #8b949e;
+    font-style: italic
+  }
+
+  .mono {
+    font-family: Consolas, monospace
+  }
+
+  pre {
+    background-color: #161b22;
+    padding: 1em;
+    white-space: pre-wrap;
+    border-radius: 4px;
+    font-size: 1.1rem;
+    word-break: break-word;
+  }
+
+  .content_email {
+    background-color: #E7E7E7;
+    padding: 1em;
+    white-space: pre-wrap;
+    border-radius: 4px;
+    font-size: 1.1rem;
+    color: #1A1A1A;
+    word-break: break-word;
+  }
+
+  .table-urls {
+    max-width: 100%;
+    table-layout: fixed;
+    word-break: break-word;
+  }
+
+  .table-urls td ul {
+    margin: 0;
+    padding-left: 1em;
+    word-break: break-all;
+    overflow-wrap: break-word;
+    font-size: clamp(0.85rem, 2vw + 0.1rem, 1.1rem);
+  }
+
+  .domain-table-wrapper {
+    overflow-x: auto;
+  }
+
+  /* Responsive para móvil */
+  @media (max-width: 700px) {
+    .domain-table thead {
+      display: none;
+    }
+
+    .domain-table,
+    .domain-table tbody,
+    .domain-table tr,
+    .domain-table td {
+      display: block;
+      width: 100%;
+      /* Eliminamos esta línea para que las siguientes reglas específicas tengan prioridad */
+      /* font-size: 1rem; */
+      word-break: break-all;
+      overflow-wrap: break-word;
+    }
+
+    .domain-table tr {
+      margin-bottom: 1em;
+      border: 1px solid #30363d;
+      padding: .5em;
+    }
+
+    .domain-table td::before {
+      content: attr(data-label);
+      font-weight: bold;
+      display: block;
+      color: #8b949e;
+    }
+
+    /* Aumentamos el tamaño de fuente para todas las celdas de tabla en móvil */
+    table:not(.navbar) th,
+    table:not(.navbar) td {
+      font-size: 1rem; /* Ahora un tamaño más legible, 16px */
+      padding: 8px; /* Restauramos un padding un poco mayor para más espacio */
+    }
+
+    /* Para las listas dentro de las celdas de las tablas (IPs, Dominios, URLs) */
+    .ip-flaggers li,
+    .ip-crowd li,
+    .domain-cats li,
+    .table-urls td ul li { /* Aplicamos esta regla a todas las listas internas relevantes */
+      font-size: 0.95rem; /* Un tamaño ligeramente mayor para estas listas */
+      word-break: break-all;
+      overflow-wrap: break-word;
+    }
+
+    /* Ocultar el menú de navegación en pantallas pequeñas por defecto */
+    .menu {
+      display: none;
+    }
+  }
+</style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <a class="brand" href="{% url 'upload_eml' %}">
+      <span class="logo">🛡️</span><span>Phishing Analyzer</span>
+    </a>
+    <div class="menu">
+      <a href="{% url 'upload_eml' %}" class="{% if active_page == 'upload' %}active{% endif %}">Home</a>
+      <a href="{% url 'analysis_list' %}" class="{% if active_page == 'analysis_list' %}active{% endif %}">Análisis anteriores</a>
+      {% comment %} <a href="{% url 'exclusions' %}" class="{% if active_page == 'exclusions' %}active{% endif %}">Exclusiones</a> {% endcomment %}
+      {% comment %} <a href="{% url 'reports' %}" class="{% if active_page == 'reports' %}active{% endif %}">Informes generados</a> {% endcomment %}
+      {% comment %} <a href="{% url 'notify' %}" class="{% if active_page == 'notify' %}active{% endif %}">Notificados</a>
+      <a href="{% url 'config' %}" class="{% if active_page == 'config' %}active{% endif %}">Configuración</a> {% endcomment %}
+    </div>
+    <div class="userbox">
+      {% if user.is_authenticated %}
+        <span>Usuario: <strong>{{ user.username }}</strong></span> ·
+        <a href="{% url 'logout' %}">Salir</a>
+      {% else %}
+        <a href="{% url 'login' %}">Entrar</a>
+      {% endif %}
+    </div>
+  </nav>
+
+  <!-- CONTENIDO -->
+  <div class="container">
+
+    <h2>🔍 Resultado del análisis del archivo EML con Apis e IA Ollama</h2>
+      <h2>⚠️ <strong> Cabeceras</strong></h2>
+        <div class="motivos-box">
+          <h3 class="motivos-title">✅ <strong> Asunto:</strong></h3>
+          {% if subject %}{{ subject }}{% else %} Sin datos para analizar {% endif %}
+        </div>
+
+        <div class="motivos-box">
+          <h3 class="motivos-title">📧 <strong> Desde:</strong></h3>
+          {% if from %}{{ from }}{% else %} Sin datos para analizar {% endif %}
+        </div>
+
+        <div class="motivos-box">
+          <h3 class="motivos-title">📬 <strong> Para:</strong></h3>
+          {% if to %}{{ to }}{% else %} Sin datos para analizar {% endif %}
+        </div>
+
+      <div class="ai-analysis">
+        {% if ai_ready %}
+          <h2>🧠 Análisis IA</h2>
+        {% else %}
+          <h2><img src="{% static 'analyzer/loading_model_ia.gif' %}" alt="Cargando..." width="40"/> Análisis IA está en curso...</h2>
+      {% endif %}
+        
+        <h4>
+          Modelo usado:
+          {% if ai_analysis.model %}
+            {{ ai_analysis.model }}
+          {% else %}
+            <img src="{% static 'analyzer/loading_time.gif' %}" alt="Cargando..." width="40">
+          {% endif %}
+          · Time Analyst:
+          {% if ai_analysis.timeAnalyst %}
+            {{ ai_analysis.timeAnalyst }}
+          {% else %}
+            <img src="{% static 'analyzer/loading_time.gif' %}" alt="Cargando..." width="40">
+          {% endif %}
+        </h4>
+      </div>
+
+      {% comment %} Caja del pensamiento (muestra final o en vivo) {% endcomment %}
+      <div id="ai-thought-box" class="motivos-box">
+        <h3 class="motivos-title">🧠 <strong>Pensamiento del modelo (IA)</strong></h3>
+
+        <details id="ai-thought-details" {% if ai_ready %}{% if from_realtime %}open{% endif %}{% else %}open{% endif %}>
+          <summary>Ver razonamiento del modelo</summary>
+
+          <!-- Contenido final si ya terminó -->
+          {% if ai_ready and ai_thought %}
+            <pre id="ai-think-stream">{{ ai_thought }}</pre>
+          {% else %}
+            <!-- Contenedor que se irá llenando en vivo -->
+             <img src="{% static 'analyzer/loading_model.gif' %}" alt="Cargando..." width="20"><small style="opacity:.7">Pensando...</small>
+            <pre id="ai-think-stream"></pre>
+          {% endif %}
+        </details>
+      </div>
+
+      {# Resultado IA o loader #}
+      {% if ai_ready %}
+        {% if ai_analysis.riesgo is not None %}
+          <div class="result-container" id="ia-result">
+            <div class="motivos-box">
+              <h3 class="motivos-title">⚠️ <strong>Riesgo</strong></h3>
+              {% if ai_analysis.es_phishing %}
+                <button class="btn-danger">{{ ai_analysis.riesgo }}%</button>
+              {% else %}
+                <button>{{ ai_analysis.riesgo }}%</button>
+              {% endif %}
+            </div>
+
+            <div class="motivos-box">
+              <h3 class="motivos-title">❓ <strong>¿Es phishing?</strong></h3>
+              {% if ai_analysis.es_phishing %}
+                <button class="btn-danger">Sí</button>
+              {% else %}
+                <button>No</button>
+              {% endif %}
+            </div>
+
+            <div class="motivos-box">
+              <h3 class="motivos-title">✅ <strong>Justificación</strong></h3>
+              {{ ai_analysis.justificacion }}
+            </div>
+
+            {% if ai_analysis.motivos %}
+              <div class="motivos-box">
+                <h3 class="motivos-title">🔍 <strong>Motivos</strong></h3>
+                <ul class="motivos-list">
+                  {% for motivo in ai_analysis.motivos %}
+                    <li>{{ motivo }}</li>
+                  {% endfor %}
+                </ul>
+              </div>
+            {% endif %}
+          </div>
+        {% else %}
+          <div class="motivos-box">
+            <h3 class="motivos-title">✅ <strong>Resultado (formato libre)</strong></h3>
+            {% if ai_analysis.justificacion %}
+              {{ ai_analysis.justificacion|linebreaksbr }}
+            {% elif ai_analysis.texto_libre %}
+              {{ ai_analysis.texto_libre|linebreaksbr }}
+            {% else %}
+              <em>(sin resultado)</em>
+            {% endif %}
+          </div>
+        {% endif %}
+      {% endif %}
+
+
+
+      <h2>📨 Contenido del correo</h2>
+      <div>
+        <button onclick="toggleContent()">🔽 Ver contenido del correo</button>
+        <div id="emailContent" class="content_email" style="display: none; margin-top: 1em;">
+          {{ text_body|default:html_body|safe|default:"(sin contenido disponible)" }}
+        </div>
+      </div>
+
+
+      <h2>🔗 URLs</h2>
+      <table class="motivos-box table-urls">
+        <tr><th>URL</th></tr>
+        <tr>
+          <td>
+            <ul>
+              {% for url in urls %}
+                <li>{{ url }}</li>
+              {% empty %}
+                <li>(sin URLs detectadas)</li>
+              {% endfor %}
+            </ul>
+          </td>
+        </tr>
+      </table>
+
+      {% if auth %}
+        <h2>🛡️ Autenticación (SPF / DKIM / DMARC)</h2>
+        <table class="motivos-box table-urls">
+          <tr><th>Mecanismo</th><th>Resultado</th><th>Dominio</th></tr>
+          <tr>
+            <td>SPF</td>
+            <td>{% if auth.spf.result %}{{ auth.spf.result|upper }}{% else %}<span class="error">NO PRESENTE</span>{% endif %}</td>
+            <td>{{ auth.spf.domain|default:"-" }}</td>
+          </tr>
+          <tr>
+            <td>DKIM</td>
+            <td>{% if auth.dkim.result %}{{ auth.dkim.result|upper }}{% else %}<span class="error">NO PRESENTE</span>{% endif %}</td>
+            <td>{{ auth.dkim.domain|default:"-" }}</td>
+          </tr>
+          <tr>
+            <td>DMARC</td>
+            <td>{% if auth.dmarc.result %}{{ auth.dmarc.result|upper }}{% else %}<span class="error">NO PRESENTE</span>{% endif %}</td>
+            <td>{{ auth.dmarc.domain|default:"-" }}</td>
+          </tr>
+        </table>
+      {% endif %}
+
+      <h2>🕵️‍♂️ IPs detectadas</h2>
+      <table class="motivos-box table-urls">
+        <tr>
+          <th>IP</th><th>Fuente</th><th>VirusTotal</th><th>Marcado por motores</th><th>Actividad reportada</th><th>AbuseIPDB</th>
+        </tr>
+        {% for item in ips %}
+          <tr>
+            <td>{{ item.ip }}</td>
+            <td>{{ item.source }}</td>
+            <td>
+              {% if item.excluded %}
+                <span class="excluded">EXCLUIDO: {{ item.reason }}</span>
+              {% elif item.vt.error %}
+                <span class="error">Error: {{ item.vt.error }}</span>
+              {% else %}
+                {% if item.vt.malicious > 0 %}<span class="malicious">M:</span> {{ item.vt.malicious }} |{% endif %}
+                S: {{ item.vt.suspicious }} | H: {{ item.vt.harmless }}
+              {% endif %}
+            </td>
+            <td>
+              {% if not item.excluded and not item.vt.error and item.vt.flaggers %}
+                <ul class="ip-flaggers">
+                  {% for vendor, res in item.vt.flaggers.items %}
+                    <li class="{% if 'phish' in res|lower or 'spam' in res|lower or 'malicious' in res|lower or 'fraud' in res|lower or 'malware' in res|lower %}cat-red{% endif %}">{{ vendor }}: {{ res }}</li>
+                  {% endfor %}
+                </ul>
+              {% else %}–{% endif %}
+            </td>
+            <td>
+              {% if not item.excluded and not item.vt.error and item.vt.crowdsourced %}
+                <ul class="ip-crowd">
+                  {% for ctx in item.vt.crowdsourced %}
+                    <li><strong>{{ ctx.title }}</strong>{% if ctx.severity %} ({{ ctx.severity }}){% endif %}{% if ctx.source %} - {{ ctx.source }}{% endif %}<br/>{{ ctx.details }}</li>
+                  {% endfor %}
+                </ul>
+              {% else %}–{% endif %}
+            </td>
+            <td>
+              {% if item.abuse and not item.excluded %}
+                {% if item.abuse.abuseConfidenceScore is not None %}
+                  Score: {{ item.abuse.abuseConfidenceScore }}, Rep.: {{ item.abuse.totalReports }}
+                {% else %}
+                  {{ item.abuse }}
+                {% endif %}
+              {% else %}
+                Score: -, Rep.: -
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </table>
+
+      <h2>🔎 Validación de dominios detectados</h2>
+      <div class="domain-table-wrapper">
+        <table class="motivos-box table-urls">
+          <thead>
+            <tr><th>URL(s)</th><th>Dominio</th><th>IPs resueltas</th><th>Estado</th></tr>
+          </thead>
+          <tbody>
+            {% for d in domains %}
+              <tr>
+                <td data-label="URL(s)">
+                  {% if d.urls %}
+                    <ul>{% for u in d.urls %}<li>{{ u }}</li>{% endfor %}</ul>
+                  {% else %}{{ d.url }}{% endif %}
+                </td>
+                <td data-label="Dominio">{{ d.domain|default:"-" }}</td>
+                <td data-label="IPs resueltas">{{ d.ips|join:", "|default:"-" }}</td>
+                <td data-label="Estado">
+                  {% if d.excluded %}
+                    <span class="excluded">EXCLUIDO: {{ d.reason }}</span>
+                  {% elif d.vt.error %}
+                    <span class="error">Error: {{ d.vt.error }}</span>
+                  {% else %}
+                    {% if d.vt.malicious > 0 %}<span class="malicious">Malicious: {{ d.vt.malicious }}</span> |{% endif %}
+                    Suspicious: {{ d.vt.suspicious }} | Harmless: {{ d.vt.harmless }}
+                    {% if d.vt_categories %}
+                      <summary class="domain-cats-summary">Categorías ({{ d.vt_categories|length }})</summary>
+                      <ul class="domain-cats">
+                        {% for vendor, cat in d.vt_categories.items %}
+                          <li class="{% if 'phish' in cat|lower or 'spam' in cat|lower or 'malicious' in cat|lower or 'fraud' in cat|lower or 'malware' in cat|lower or 'not recommended' in cat|lower %}cat-red{% endif %}">{{ vendor }}: {{ cat }}</li>
+                        {% endfor %}
+                      </ul>
+                    {% endif %}
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+
+  </div>
+
+  <script>
+    function toggleContent(){
+      const content = document.getElementById("emailContent");
+      content.style.display = content.style.display === "none" ? "block" : "none";
+    }
+
+    function checkIaStatus() {
+      fetch("{% url 'check_ia_status' analysis_id=analysis_id %}?t=" + Date.now(), { cache: 'no-store' })
+        .then(r => r.json())
+        .then(d => d.done ? window.location.reload() : setTimeout(checkIaStatus, 2500))
+        .catch(() => setTimeout(checkIaStatus, 3000));
+    }
+    {% if not ai_ready %}
+      setTimeout(checkIaStatus, 2500);
+    {% endif %}
+
+    function collapseAiThought() {
+      const details = document.getElementById("ai-thought-details");
+      const box = document.getElementById("ai-thought-box");
+      if (details && details.open) {
+        details.open = false;
+        box.style.opacity = 0.7;
+      }
+    }
+
+
+    (function(){
+      const streamEl = document.getElementById('ai-think-stream');
+      if(!streamEl) return;
+
+      const ANALYSIS_ID = {{ analysis_id }};
+      const AI_READY = {{ ai_ready|yesno:"true,false" }};
+      const FINAL_THOUGHT = "{{ ai_thought|default_if_none:''|escapejs }}";
+
+      // Si ya hay resultado final, no hacemos streaming
+      if (AI_READY && FINAL_THOUGHT) { streamEl.textContent = FINAL_THOUGHT; return; }
+
+      // Efecto "máquina de escribir"
+      let queue = [];
+      let writing = false;
+      function typeWriter(text){
+        if(!text) return;
+        queue.push(text);
+        if(writing) return;
+        writing = true;
+        const writeNext = () => {
+          if(queue.length === 0){ writing = false; return; }
+          const chunk = queue.shift();
+          let i = 0;
+          const tick = () => {
+            // velocidad: añade 2-3 chars por frame
+            const step = 3;
+            streamEl.textContent += chunk.slice(i, i + step);
+            i += step;
+            streamEl.scrollTop = streamEl.scrollHeight;
+            if(i < chunk.length) requestAnimationFrame(tick);
+            else writeNext();
+          };
+          requestAnimationFrame(tick);
+        };
+        writeNext();
+      }
+
+      // 1) Intentar SSE
+      const sseUrl = "{% url 'ia_sse' analysis_id=0 %}".replace("/0/", "/" + ANALYSIS_ID + "/");
+      const snapUrl = "{% url 'ia_thought_snapshot' analysis_id=0 %}".replace("/0/", "/" + ANALYSIS_ID + "/");
+
+      function startPolling(lastLen=0){
+        const poll = () => {
+          fetch(snapUrl + "?t=" + Date.now(), { cache: 'no-store' })
+            .then(r => r.json())
+            .then(d => {
+              const text = d.text || "";
+              if (text.length > lastLen) {
+                typeWriter(text.slice(lastLen));
+                lastLen = text.length;
+              }
+              if (d.done) {
+                // recarga para mostrar el bloque IA estructurado
+                setTimeout(() => window.location.reload(), 600);
+              } else {
+                setTimeout(poll, 500);
+              }
+            })
+            .catch(() => setTimeout(poll, 1200));
+        };
+        poll();
+      }
+
+      if (!!window.EventSource) {
+        const es = new EventSource(sseUrl);
+        es.onmessage = (e) => {
+          try{
+            const data = JSON.parse(e.data);
+            if (data.chunk) typeWriter(data.chunk);
+            if (data.done) {
+              es.close();
+              setTimeout(() => window.location.reload(), 600);
+            }
+          }catch(_){}
+        };
+        es.onerror = () => { try{ es.close(); }catch(_){ } startPolling(); };
+      } else {
+        startPolling();
+      }
+    })();
+
+  </script>
+</body>
+</html>
